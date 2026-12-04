@@ -56,10 +56,14 @@ API REST para la **gestión de aprendices**, construida con **FastAPI** 🚀 y *
 ├── src/
 │   ├── main.py              # 🚪 Punto de entrada de la API
 │   ├── models/
-│   │   └── model.py         # 🧩 Modelos Pydantic (TraineeModel, TraineeUpdateModel)
-│   └── templates/
-│       └── controllers.py   # 🎮 Lógica de cada operación
-├── views.py                 # 💻 Interfaz de consola (CLI)
+│   │   ├── database.py      # 🍃 Conexión a MongoDB (lee MONGO_URL del entorno)
+│   │   └── models.py        # 🧩 Modelos Pydantic (TraineeModel, TraineeUpdateModel)
+│   ├── templates/
+│   │   └── controllers.py   # 🎮 Lógica de cada operación
+│   └── views/
+│       └── views.py         # 💻 Interfaz de consola (CLI)
+├── test/
+│   └── test_main.py
 ├── requeriments.txt         # 📦 Dependencias
 └── README.md                # 📖 Este archivo
 ```
@@ -90,6 +94,19 @@ API REST para la **gestión de aprendices**, construida con **FastAPI** 🚀 y *
 
 ## ▶️ Ejecutar la API en local
 
+Primero define la variable de entorno con tu cadena de conexión de MongoDB:
+
+```bash
+# Windows (PowerShell)
+$env:MONGO_URL = "mongodb+srv://USUARIO:CONTRASEÑA@cluster0.xxxxx.mongodb.net/"
+# Linux / macOS
+export MONGO_URL="mongodb+srv://USUARIO:CONTRASEÑA@cluster0.xxxxx.mongodb.net/"
+```
+
+> 🔐 Si la contraseña tiene caracteres especiales (`@ : / ?`), codifícalos (por ejemplo `@` → `%40`). Nunca subas la URI a GitHub.
+
+Luego inicia el servidor:
+
 ```bash
 uvicorn src.main:app --reload
 ```
@@ -101,7 +118,7 @@ La API quedará disponible en http://127.0.0.1:8000 y su documentación en http:
 ## 💻 Usar el CLI
 
 ```bash
-python views.py
+python src/views/views.py
 ```
 
 > ⏳ **Ojo:** la API está en el plan gratuito de Render. Si lleva un rato sin uso, la primera petición puede tardar hasta un minuto en responder mientras el servicio "despierta".
@@ -151,7 +168,8 @@ python views.py
 
 - 🔨 **Build Command:** `pip install -r requeriments.txt`
 - 🚀 **Start Command:** `uvicorn src.main:app --host 0.0.0.0 --port $PORT`
-- 🔐 **Variables de entorno:** la cadena de conexión a MongoDB se configura en **Environment** de Render (no se sube a GitHub).
+- 🔐 **Variables de entorno:** en **Environment** de Render crea `MONGO_URL` con la cadena de conexión real de MongoDB (con la contraseña verdadera, sin `< >`). No se sube a GitHub.
+- 🌐 **MongoDB Atlas → Network Access:** agrega `0.0.0.0/0`, porque Render usa IPs dinámicas.
 
 ---
 
@@ -163,6 +181,11 @@ python views.py
 | 2 | ❌ `ImportError: email-validator is not installed` | 📧 `EmailStr` necesita `email-validator`. Se agregó al archivo de dependencias. |
 | 3 | ❌ `No matching distribution found for email-validation` | ✍️ El nombre del paquete estaba mal escrito. El correcto es `email-validator`. |
 | 4 | ❌ `404 Not Found` desde el CLI | 🔗 La ruta correcta es `/trainees` (plural), no `/trainee`. Se corrigió la URL base. |
+| 5 | ❌ `Server Error` al crear y consultar | 🔑 La URI de MongoDB tenía el placeholder `<db_password>`. Ahora se lee de la variable de entorno `MONGO_URL` con la contraseña real. |
+| 6 | ❌ `500` al listar aprendices | 🔁 En `get_all_trainees` la variable del bucle pisaba la lista (`for trainees in ...`). Se renombró a `doc`. |
+| 7 | ❌ `PUT` no actualizaba o fallaba | ✍️ En `TraineeUpdateModel` `firsname` estaba mal escrito y `program` era `int`. Se corrigió a `firstname` y `str`. |
+| 8 | ❌ `500` con un ID inválido | 🆔 `ObjectId(id)` lanzaba excepción. Ahora se valida y responde `404`. |
+| 9 | ❌ `ModuleNotFoundError: requests` en el CLI | 📦 Se agregó `requests` a `requeriments.txt`. |
 
 ---
 

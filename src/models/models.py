@@ -11,9 +11,10 @@ class TraineeModel(BaseModel):
     record_number: int
 
 class TraineeUpdateModel(BaseModel):
-    firsname: Optional[str] = None
+    document: Optional[str] = None
+    firstname: Optional[str] = None
     lastname: Optional[str] = None
     email: Optional[EmailStr] = None
     age: Optional[int] = None
-    program: Optional[int] = None
+    program: Optional[str] = None
     record_number: Optional[int] = None
